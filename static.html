@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>潮汐同心 · 几何构成（静态）</title>
+  <!-- 本地引入 p5.js，离线与 GitHub Pages 均可稳定运行 -->
+  <script src="vendor/p5.min.js"></script>
+  <style>
+    /* 画布居中且页面不产生滚动条，避免错位 */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0E1B2A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      max-width: 100vw;
+      max-height: 100vh;
+      height: auto !important;
+      width: auto !important;
+    }
+  </style>
+</head>
+<body>
+<script>
+/*
+ * 作品名：潮汐同心（Concentric Tides）
+ * 类型：几何构成（静态）—— 只使用形状、颜色、位置，不编写 draw() 循环
+ * 配色（共 5 色，冷基调 + 暖焦点对比）：
+ *   深海蓝 #0E1B2A  背景
+ *   青绿   #2EC4B6  主体结构
+ *   浅灰蓝 #7A9BB0  辅助层次
+ *   暖珊瑚 #FF6B5B  视觉中心 / 暖色对比
+ *   米白   #F2EDE4  高光与点缀
+ */
+
+// 统一调色板，全作品严格只用这 5 个颜色
+const PALETTE = {
+  deepSea:  '#0E1B2A',
+  teal:     '#2EC4B6',
+  mistBlue: '#7A9BB0',
+  coral:    '#FF6B5B',
+  ivory:    '#F2EDE4'
+};
+
+// 画布尺寸（固定比例，配合 CSS 自适应缩放）
+const CANVAS_WIDTH = 960;
+const CANVAS_HEIGHT = 640;
+
+// 构图中心：偏右，形成非对称但稳定的视觉重心
+const CENTER_X = 600;
+const CENTER_Y = 320;
+
+function setup() {
+  createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
+  pixelDensity(2); // 高分屏更清晰
+  noLoop();        // 静态作品：只绘制一次，无动画循环
+
+  background(PALETTE.deepSea);
+  drawGridTexture();     // 底层：细密点阵，建立秩序与节奏
+  drawConcentricRings(); // 中层：同心圆环，构成视觉中心
+  drawRadialTicks();     // 外层：放射刻度，制造向外扩散的韵律
+  drawCoralCore();       // 焦点：暖珊瑚色圆，作为冷暖对比中心
+  drawOrbitDots();       // 点缀：沿轨道分布的小圆点
+}
+
+/** 底层点阵：用嵌套 for 循环生成规则网格，铺陈画面底纹 */
+function drawGridTexture() {
+  const spacing = 32;
+  noStroke();
+  fill(PALETTE.mistBlue);
+  for (let gridX = 40; gridX < CANVAS_WIDTH; gridX += spacing) {
+    for (let gridY = 40; gridY < CANVAS_HEIGHT; gridY += spacing) {
+      // 离中心越远，点越小，形成向中心聚拢的层次
+      const distToCenter = dist(gridX, gridY, CENTER_X, CENTER_Y);
+      const dotSize = map(distToCenter, 0, 620, 3.2, 1.0, true);
+      circle(gridX, gridY, dotSize);
+    }
+  }
+}
+
+/** 同心圆环：for 循环生成 10 层由密到疏的环，形成节奏 */
+function drawConcentricRings() {
+  const ringCount = 10;
+  const ringStep = 34;
+  noFill();
+  for (let ringIndex = 1; ringIndex <= ringCount; ringIndex++) {
+    const radius = ringIndex * ringStep;
+    // 偶数环用青绿、奇数环用浅灰蓝，交替形成呼吸感
+    stroke(ringIndex % 2 === 0 ? PALETTE.teal : PALETTE.mistBlue);
+    // 越靠内环越粗，强化视觉中心
+    strokeWeight(map(ringIndex, 1, ringCount, 3.2, 1.0));
+    circle(CENTER_X, CENTER_Y, radius * 2);
+  }
+}
+
+/** 放射刻度：for 循环沿圆周生成 72 条短刻线，模拟潮位标尺 */
+function drawRadialTicks() {
+  const tickCount = 72;
+  const innerRadius = 372;
+  const angleStep = TWO_PI / tickCount;
+  for (let tickIndex = 0; tickIndex < tickCount; tickIndex++) {
+    const angle = tickIndex * angleStep;
+    // 每 6 格出现一根长刻度，制造节拍分组
+    const isMajorTick = tickIndex % 6 === 0;
+    const outerRadius = isMajorTick ? innerRadius + 26 : innerRadius + 12;
+    stroke(isMajorTick ? PALETTE.ivory : PALETTE.mistBlue);
+    strokeWeight(isMajorTick ? 2 : 1);
+    line(
+      CENTER_X + cos(angle) * innerRadius,
+      CENTER_Y + sin(angle) * innerRadius,
+      CENTER_X + cos(angle) * outerRadius,
+      CENTER_Y + sin(angle) * outerRadius
+    );
+  }
+}
+
+/** 暖珊瑚核心：画面唯一的暖色块，成为明确的视觉焦点 */
+function drawCoralCore() {
+  noStroke();
+  // 外圈米白细环，把焦点从青绿结构中"抬"出来
+  fill(PALETTE.ivory);
+  circle(CENTER_X, CENTER_Y, 118);
+  // 中心暖珊瑚圆
+  fill(PALETTE.coral);
+  circle(CENTER_X, CENTER_Y, 104);
+  // 内部小留白，形成"潮汐之眼"
+  fill(PALETTE.deepSea);
+  circle(CENTER_X, CENTER_Y, 34);
+}
+
+/** 轨道点缀：for 循环在特定半径上布置米白小圆，呼应卫星 / 水珠 */
+function drawOrbitDots() {
+  const orbitRadius = 204;
+  const dotCount = 12;
+  noStroke();
+  fill(PALETTE.ivory);
+  for (let dotIndex = 0; dotIndex < dotCount; dotIndex++) {
+    const angle = (TWO_PI / dotCount) * dotIndex + 0.26;
+    const dotX = CENTER_X + cos(angle) * orbitRadius;
+    const dotY = CENTER_Y + sin(angle) * orbitRadius;
+    circle(dotX, dotY, dotIndex % 3 === 0 ? 9 : 5);
+  }
+}
+</script>
+</body>
+</html>

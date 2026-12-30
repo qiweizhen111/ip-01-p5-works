@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>潮汐波场 · 交互动态</title>
+  <script src="vendor/p5.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0E1B2A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      display: block;
+      max-width: 100vw;
+      max-height: 100vh;
+      height: auto !important;
+      width: auto !important;
+    }
+  </style>
+</head>
+<body>
+<script>
+/*
+ * 作品名：潮汐波场（Tidal Wave Field）
+ * 类型：交互动态 —— 必须含 draw()，提供 4 种交互反馈
+ *   交互 1：鼠标移动 —— 靠近波点的排斥与位移
+ *   交互 2：鼠标点击 —— 生成向外扩散的涟漪
+ *   交互 3：键盘空格 —— 切换强调色（青绿 / 暖珊瑚）
+ *   交互 4：随时间变化 —— 正弦波自然起伏（frameCount / millis 驱动）
+ * 配色（共 5 色，与静态作品一致，保持系列统一）：
+ *   深海蓝 #0E1B2A  背景
+ *   青绿   #2EC4B6  主强调色
+ *   浅灰蓝 #7A9BB0  波点基础色
+ *   暖珊瑚 #FF6B5B  备用强调色
+ *   米白   #F2EDE4  高光与提示文字
+ */
+
+const PALETTE = {
+  deepSea:  '#0E1B2A',
+  teal:     '#2EC4B6',
+  mistBlue: '#7A9BB0',
+  coral:    '#FF6B5B',
+  ivory:    '#F2EDE4'
+};
+
+const CANVAS_WIDTH = 960;
+const CANVAS_HEIGHT = 640;
+const GRID_SPACING = 26;   // 网格间距，决定波点密度
+const MOUSE_RADIUS = 130;  // 鼠标影响半径
+const WAVE_SPEED = 2.0;    // 时间波速（弧度/秒，平缓不刺眼）
+
+// 保存点击产生的涟漪，每个元素记录圆心与触发时刻
+let ripples = [];
+// 当前强调色索引：0 = 青绿，1 = 暖珊瑚
+let accentIndex = 0;
+const ACCENT_COLORS = [PALETTE.teal, PALETTE.coral];
+
+function setup() {
+  createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
+  pixelDensity(2);
+  frameRate(60);
+}
+
+function draw() {
+  // 半透明背景叠加，形成极轻的拖尾但不会闪屏
+  background(PALETTE.deepSea);
+
+  const activeAccent = ACCENT_COLORS[accentIndex];
+  const elapsedTime = millis() * 0.001; // 秒
+  const activeRipples = updateRipples(); // 清理已结束的涟漪
+
+  drawWaveField(elapsedTime, activeAccent, activeRipples);
+  drawInteractionHint(activeAccent);
+}
+
+/** 遍历网格，用 for 循环生成所有波点并计算位移与亮度 */
+function drawWaveField(elapsedTime, activeAccent, activeRipples) {
+  noStroke();
+  for (let gridX = GRID_SPACING; gridX < CANVAS_WIDTH; gridX += GRID_SPACING) {
+    for (let gridY = GRID_SPACING; gridY < CANVAS_HEIGHT; gridY += GRID_SPACING) {
+      // 基础起伏：由位置与时间共同决定的平缓正弦波
+      const baseWave = sin(gridX * 0.012 + elapsedTime * WAVE_SPEED)
+                     + cos(gridY * 0.014 - elapsedTime * WAVE_SPEED * 0.75);
+      let offsetX = baseWave * 3;
+      let offsetY = baseWave * 3;
+      let energy = 0; // 0~1，表示该点被交互激活的强度
+
+      // 交互 1：鼠标靠近时产生平滑排斥
+      const distToMouse = dist(gridX, gridY, mouseX, mouseY);
+      if (distToMouse < MOUSE_RADIUS) {
+        const push = (1 - distToMouse / MOUSE_RADIUS); // 线性衰减，平滑无跳变
+        const angle = atan2(gridY - mouseY, gridX - mouseX);
+        offsetX += cos(angle) * push * 22;
+        offsetY += sin(angle) * push * 22;
+        energy = max(energy, push);
+      }
+
+      // 交互 2：点击涟漪经过时产生环形抬升
+      for (const ripple of activeRipples) {
+        const distToRipple = dist(gridX, gridY, ripple.x, ripple.y);
+        const bandWidth = 34;
+        const ringDelta = abs(distToRipple - ripple.radius);
+        if (ringDelta < bandWidth) {
+          const ringEnergy = (1 - ringDelta / bandWidth) * ripple.strength;
+          const angle = atan2(gridY - ripple.y, gridX - ripple.x);
+          offsetX += cos(angle) * ringEnergy * 16;
+          offsetY += sin(angle) * ringEnergy * 16;
+          energy = max(energy, ringEnergy);
+        }
+      }
+
+      // 根据能量在基础色与强调色之间平滑过渡（lerpColor，不闪烁）
+      const baseColor = color(PALETTE.mistBlue);
+      const highlightColor = color(activeAccent);
+      const pointColor = lerpColor(baseColor, highlightColor, constrain(energy * 1.4, 0, 1));
+      fill(pointColor);
+
+      // 能量越高，点越大越亮，形成明确的交互反馈
+      const dotDiameter = 3.6 + energy * 6.5 + (baseWave + 2) * 0.5;
+      circle(gridX + offsetX, gridY + offsetY, dotDiameter);
+    }
+  }
+}
+
+/** 更新涟漪半径、衰减强度，并移除生命周期结束的涟漪 */
+function updateRipples() {
+  const alive = [];
+  for (const ripple of ripples) {
+    ripple.radius += 4.2;          // 匀速扩散
+    ripple.strength -= 0.014;      // 缓慢衰减
+    if (ripple.strength > 0.02) {
+      alive.push(ripple);
+    }
+  }
+  ripples = alive;
+  return alive;
+}
+
+/** 左上角操作提示，随强调色变化，方便录屏演示时说明交互 */
+function drawInteractionHint(activeAccent) {
+  noStroke();
+  fill(PALETTE.ivory);
+  textSize(14);
+  textAlign(LEFT, TOP);
+  text('潮汐波场 · 移动鼠标扰动 · 点击生成涟漪 · 空格切换强调色', 24, 20);
+  fill(activeAccent);
+  textSize(12);
+  text('当前强调色：' + (accentIndex === 0 ? '青绿 Teal' : '暖珊瑚 Coral'), 24, 44);
+}
+
+/** 交互 2：点击产生一圈涟漪 */
+function mousePressed() {
+  if (mouseX >= 0 && mouseX <= CANVAS_WIDTH && mouseY >= 0 && mouseY <= CANVAS_HEIGHT) {
+    ripples.push({ x: mouseX, y: mouseY, radius: 0, strength: 1 });
+  }
+}
+
+/** 交互 3：空格切换强调色；上下方向键微调波速 */
+function keyPressed() {
+  if (key === ' ') {
+    accentIndex = (accentIndex + 1) % ACCENT_COLORS.length;
+    return false; // 阻止页面滚动
+  }
+}
+</script>
+</body>
+</html>

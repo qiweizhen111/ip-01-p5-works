@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>潮汐信号 · 作业一 p5.js 作品索引</title>
+  <style>
+    :root {
+      --deep-sea: #0E1B2A;
+      --teal: #2EC4B6;
+      --mist-blue: #7A9BB0;
+      --coral: #FF6B5B;
+      --ivory: #F2EDE4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--deep-sea);
+      color: var(--ivory);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 56px 24px 80px;
+    }
+    .wrap { width: 100%; max-width: 980px; }
+    .eyebrow {
+      color: var(--teal);
+      letter-spacing: 0.22em;
+      font-size: 13px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      margin: 0 0 12px;
+      font-weight: 700;
+    }
+    .subtitle {
+      color: var(--mist-blue);
+      font-size: 16px;
+      line-height: 1.8;
+      max-width: 680px;
+      margin: 0 0 44px;
+    }
+    .palette {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 44px;
+    }
+    .swatch {
+      width: 34px; height: 8px; border-radius: 4px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: rgba(122, 155, 176, 0.08);
+      border: 1px solid rgba(122, 155, 176, 0.25);
+      border-radius: 16px;
+      padding: 28px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .25s ease, border-color .25s ease, background .25s ease;
+      display: block;
+    }
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: var(--teal);
+      background: rgba(46, 196, 182, 0.10);
+    }
+    .card .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--coral);
+      border: 1px solid var(--coral);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      font-size: 26px;
+      margin: 0 0 8px;
+    }
+    .card .en {
+      color: var(--mist-blue);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      margin-bottom: 18px;
+    }
+    .card p {
+      color: var(--mist-blue);
+      font-size: 14px;
+      line-height: 1.8;
+      margin: 0 0 22px;
+    }
+    .card .go {
+      color: var(--teal);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    footer {
+      margin-top: 56px;
+      color: var(--mist-blue);
+      font-size: 13px;
+      border-top: 1px solid rgba(122, 155, 176, 0.2);
+      padding-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">INTERACTIVE PROGRAMMING · HW 01 · P5.JS</div>
+    <h1>潮汐信号 / Tidal Signals</h1>
+    <p class="subtitle">
+      以潮汐的秩序与回声为线索，用几何构成与交互动态两件作品，探索「少量元素 + 明确规则」如何生成有节奏的视觉体验。
+      全系列严格使用 5 种颜色，冷色打底、暖色点睛。
+    </p>
+    <div class="palette" aria-label="五色调色板">
+      <span class="swatch" style="background:#0E1B2A;outline:1px solid #7A9BB0"></span>
+      <span class="swatch" style="background:#2EC4B6"></span>
+      <span class="swatch" style="background:#7A9BB0"></span>
+      <span class="swatch" style="background:#FF6B5B"></span>
+      <span class="swatch" style="background:#F2EDE4"></span>
+    </div>
+
+    <div class="grid">
+      <a class="card" href="static.html">
+        <span class="tag">作品 01 · 静态</span>
+        <h2>潮汐同心</h2>
+        <div class="en">CONCENTRIC TIDES</div>
+        <p>只用形状、颜色与位置，通过 for 循环生成同心圆环、放射刻度与点阵。不写 draw() 循环，靠构图建立视觉中心与节奏。</p>
+        <span class="go">打开作品 →</span>
+      </a>
+      <a class="card" href="dynamic.html">
+        <span class="tag">作品 02 · 交互动态</span>
+        <h2>潮汐波场</h2>
+        <div class="en">TIDAL WAVE FIELD</div>
+        <p>由 draw() 驱动的网格波场。鼠标移动扰动、点击生成涟漪、空格切换强调色，叠加随时间起伏的正弦波，共 4 种交互反馈。</p>
+        <span class="go">打开作品 →</span>
+      </a>
+    </div>
+
+    <footer>
+      数字媒体艺术专业 ·《互动编程》作业一 · 技术：p5.js · 静态构成 + 交互动态
+    </footer>
+  </div>
+</body>
+</html>
