@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品一 · ORDNUNG 秩序（交互动态）</title>
+  <script src="p5.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="canvas-holder"></main>
+  <script>
+    // 作业一 · 交互动态｜主题：ORDNUNG（秩序，动态版）
+    // 风格：包豪斯 / 瑞士平面；图形：矩形、圆形、三角形
+    // 动效：对角线波纹入场 + 错相呼吸 + 鼠标靠近回应 + 色块/标题依次入场
+    // 交互（3 种）：① 鼠标移动靠近放大 ② 点击画布重播入场 ③ 空格键切换呼吸/静止
+    // 配色仅 4 色（≤5 色）：米白底 + 黑 + 朱红 + 群青
+
+    // 【配色常量】
+    const PAPER = '#F5F2EB';
+    const INK   = '#141414';
+    const RED   = '#D21E1E';
+    const BLUE  = '#1E50A0';
+
+    // 【自定义变量】参数集中、命名可读
+    const COL_GAP    = 60;   // 列间距，6 列正好铺满画布宽度
+    const ROW_GAP    = 55;   // 行间距
+    const COLS       = 6;    // 列数
+    const ROWS       = 8;    // 行数
+    const SHAPE_SIZE = 32;   // 基础图形大小
+    const BASE_X     = 40;   // 整体布局偏移 X
+    const BASE_Y     = 40;   // 整体布局偏移 Y
+
+    let startTime;    // 计时起点，用于入场节奏
+    let motionOn = true; // 呼吸/旋转开关（空格键切换）
+    let pausedAt = 0;    // 关闭动效时的计时快照
+
+    function setup() {
+      const canvas = createCanvas(380, 570);
+      canvas.parent('canvas-holder');
+      pixelDensity(2);
+      noStroke();
+      startTime = millis();
+    }
+
+    function draw() {
+      background(PAPER);
+
+      // 运行时长：动效关闭时冻结在 pausedAt，保证画面稳定
+      const t = motionOn ? (millis() - startTime) / 1000 : pausedAt;
+
+      // 缓动函数：先快后慢，入场更自然（x、返回值均在 0~1）
+      function easeOutCubic(x) {
+        return 1 - pow(1 - x, 3);
+      }
+
+      // -------- 双层 for 循环：生成网格重复元素（秩序核心）--------
+      for (let row = 0; row < ROWS; row++) {
+        for (let col = 0; col < COLS; col++) {
+          const bx = BASE_X + col * COL_GAP;
+          const by = BASE_Y + row * ROW_GAP;
+
+          // 对角线波纹延迟：越靠右下，出场越晚
+          const delay = (row + col) * 0.06;
+          const enter = constrain((t - delay) / 0.6, 0, 1);
+          const e = easeOutCubic(enter);
+
+          // 交互① 鼠标靠近：距离越近放大越明显（半径 60 内）
+          const d = dist(mouseX, mouseY, bx, by);
+          const hover = constrain(1 - d / 60, 0, 1);
+          const hoverScale = 1 + hover * 0.35;
+
+          // 呼吸：每个格子用序号错开相位，形成流动的呼吸波
+          const phase = (row * COLS + col) * 0.35;
+          const breathe = motionOn ? (1 + 0.06 * sin(t * 1.8 - phase)) : 1;
+
+          // 最终尺寸 = 入场缩放 × 呼吸 × 鼠标回应
+          const s = SHAPE_SIZE * e * breathe * hoverScale;
+
+          push();
+          translate(bx, by);
+          const type = (row + col) % 3;
+          if (type === 0) {
+            fill(INK);
+            rectMode(CENTER);
+            rotate((1 - e) * 0.6);         // 矩形入场带一点旋转
+            rect(0, 0, s, s);
+          } else if (type === 1) {
+            fill(RED);
+            const floatY = motionOn ? 2 * sin(t * 1.5 - phase) : 0;
+            circle(0, floatY, s);          // 圆形轻微上下浮动
+          } else {
+            fill(BLUE);
+            rotate((motionOn ? t * 0.35 : pausedAt * 0.35) + phase * 0.1);
+            triangle(0, -s / 2, -s / 2, s / 2, s / 2, s / 2); // 三角形缓慢旋转
+          }
+          pop();
+        }
+      }
+
+      // -------- 构图色块：黑红双条收底，与网格呼应 --------
+      rectMode(CORNER);
+      const lineE = easeOutCubic(constrain((t - 0.5) / 0.8, 0, 1));
+      fill(INK);
+      rect(40, 480, 240 * lineE, 35);
+
+      const barE = easeOutCubic(constrain((t - 0.65) / 0.8, 0, 1));
+      fill(RED);
+      rect(380 - 80 * barE, 480, 80 * barE, 35);
+
+      // -------- 标题文字：淡入 + 轻微上浮 --------
+      const txtE = easeOutCubic(constrain((t - 0.9) / 0.8, 0, 1));
+      const txtY = (1 - txtE) * 12;
+      const titleColor = color(INK);
+      titleColor.setAlpha(255 * txtE);
+      fill(titleColor);
+      textSize(22);
+      textFont('Helvetica');
+      text('ORDNUNG', 40, 532 + txtY);
+      textSize(10);
+      text('Geometric Composition', 40, 553 + txtY);
+    }
+
+    // 交互② 鼠标点击画布：重播入场动画
+    function mousePressed() {
+      startTime = millis();
+      motionOn = true;
+    }
+
+    // 交互③ 空格键：切换呼吸/旋转动效的开与关
+    function keyPressed() {
+      if (key === ' ') {
+        if (motionOn) {
+          pausedAt = (millis() - startTime) / 1000;
+          motionOn = false;
+        } else {
+          startTime = millis() - pausedAt * 1000;
+          motionOn = true;
+        }
+        return false; // 阻止空格滚动页面
+      }
+    }
+  </script>
+</body>
+</html>

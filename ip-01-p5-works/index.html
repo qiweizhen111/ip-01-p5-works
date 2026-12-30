@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作业一 · 创意代码的基本原理 | ORDNUNG 秩序</title>
+  <style>
+    :root { --paper:#F5F2EB; --ink:#141414; --red:#D21E1E; --blue:#1E50A0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink);
+      font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 64px 24px 80px; }
+    .tag { display: inline-block; font-size: 12px; letter-spacing: .14em;
+      border: 1px solid var(--ink); padding: 4px 10px; }
+    h1 { font-size: 2.6rem; margin: 20px 0 8px; letter-spacing: .04em; }
+    .sub { color: #555; line-height: 1.8; margin: 0 0 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .card { border: 1px solid var(--ink); background: #fff; padding: 24px;
+      display: flex; flex-direction: column; gap: 12px; text-decoration: none; color: var(--ink);
+      transition: transform .2s, box-shadow .2s; }
+    .card:hover { transform: translateY(-4px); box-shadow: 8px 8px 0 var(--red); }
+    .card .num { font-size: 12px; letter-spacing: .12em; color: var(--red); }
+    .card h2 { margin: 0; font-size: 1.4rem; }
+    .card p { margin: 0; font-size: .92rem; color: #555; line-height: 1.7; flex: 1; }
+    .card .go { font-size: .9rem; font-weight: 600; border-bottom: 2px solid var(--blue);
+      align-self: flex-start; padding-bottom: 2px; }
+    footer { margin-top: 48px; font-size: 13px; color: #777; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="tag">IP-01 · P5.JS</span>
+    <h1>ORDNUNG / 秩序</h1>
+    <p class="sub">《互动编程》作业一：创意代码的基本原理。以包豪斯与瑞士平面风格为语言，
+      用矩形、圆形、三角形三类基础图形，探索「在重复中建立秩序」——从静态构成到交互生命。</p>
+
+    <div class="grid">
+      <a class="card" href="static.html">
+        <span class="num">WORK 01 · 静态</span>
+        <h2>日之秩序</h2>
+        <p>几何构成（静态）：仅用形状、颜色、位置，不写 draw() 循环。双层 for 循环生成 5×9 网格，
+          对角线轮换三种基础图形，配包豪斯色块分割与瑞士排版。</p>
+        <span class="go">打开作品 →</span>
+      </a>
+      <a class="card" href="dynamic.html">
+        <span class="num">WORK 02 · 交互动态</span>
+        <h2>呼吸的秩序</h2>
+        <p>交互动态：对角线波纹入场、错相呼吸、三角形缓旋。三种交互——鼠标靠近放大、
+          点击重播入场、空格键切换动效开关。</p>
+        <span class="go">打开作品 →</span>
+      </a>
+    </div>
+
+    <footer>配色：米白 / 墨黑 / 朱红 / 群青（4 色） · 作者：86 · 2026</footer>
+  </div>
+</body>
+</html>
