@@ -1,17 +1,19 @@
+# 作业一：创意代码的基本原理（p5.js）
+
 ## 作品信息
 - **作品名**：潮汐信号 / Tidal Signals（系列）
   - 静态构成：《潮汐同心》Concentric Tides → `static.html`
   - 交互动态：《潮汐波场》Tidal Wave Field → `dynamic.html`
-- **作者**：[姓名]（学号：[学号]）
+- **作者**：祁炜臻（学号：25610105170059）
 - **专业**：数字媒体艺术
 - **技术**：p5.js 1.9.4（本地 `vendor/p5.min.js`，无需联网）
 - **索引页**：`index.html`（根目录，开启 GitHub Pages 后即为此仓库首页）
 
 ## 在线访问
 开启 GitHub Pages 后：
-- 索引页：`https://<你的用户名>.github.io/ip-01-p5-works/`
-- 静态作品：`https://<你的用户名>.github.io/ip-01-p5-works/static.html`
-- 交互作品：`https://<你的用户名>.github.io/ip-01-p5-works/dynamic.html`
+- 索引页：`https://qiweizhen111.github.io/ip-01-p5-works/`
+- 静态作品：`https://qiweizhen111.github.io/ip-01-p5-works/static.html`
+- 交互作品：`https://qiweizhen111.github.io/ip-01-p5-works/dynamic.html`
 
 ## 创作说明
 两件作品共享一套「潮汐信号」视觉语言，用有限的 5 种颜色建立统一的系列感：
@@ -34,3 +36,6 @@
 1. 打开 `index.html`，点击进入两个作品。
 2. `static.html`：展示静态几何构成，说明循环结构与视觉中心。
 3. `dynamic.html`：移动鼠标 → 点击生成涟漪 → 按空格切换强调色 → 静置展示随时间起伏。
+
+## 版权声明
+本作品为课程作业原创代码，作者保留所有权利。p5.js 依 LGPL-2.1 许可使用。
